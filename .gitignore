@@ -9,3 +9,5 @@ build/
 .pytest_cache/
 audio_cache/
 .env
+video/
+videos/
