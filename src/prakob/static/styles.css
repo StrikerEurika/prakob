@@ -1,0 +1,463 @@
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-muted: #f0f3f9;
+  --text: #151b26;
+  --text-muted: #526077;
+  --border: #dce3ee;
+  --primary: #1a56db;
+  --primary-hover: #1444b3;
+  --accent-coeng: #b45309;
+  --accent-coeng-bg: #fef3c7;
+  --accent-vowel: #0f766e;
+  --accent-vowel-bg: #ccfbf1;
+  --accent-initial: #1d4ed8;
+  --accent-initial-bg: #dbeafe;
+  --accent-final: #6d28d9;
+  --accent-final-bg: #ede9fe;
+  --accent-shifter: #be185d;
+  --accent-shifter-bg: #fce7f3;
+  --accent-diacritic: #334155;
+  --accent-diacritic-bg: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.app-shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 18px 56px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.hero-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: #e8effe;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.khmer-title {
+  font-family: "Noto Sans Khmer", sans-serif;
+  color: var(--primary);
+}
+
+.subtitle {
+  margin: 0 auto;
+  max-width: 680px;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.khmer-input {
+  flex: 1 1 320px;
+  font-family: "Noto Sans Khmer", "Inter", sans-serif;
+  font-size: 1.35rem;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.khmer-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.14);
+}
+
+.primary-btn {
+  font-family: "Inter", "Noto Sans Khmer", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+
+.primary-btn:hover {
+  background: var(--primary-hover);
+}
+
+.primary-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 14px;
+  align-items: center;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 190px;
+  flex: 1 1 190px;
+}
+
+.control-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.control-group select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: var(--surface);
+}
+
+.rate-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+.examples-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.examples-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.example-chip {
+  font-family: "Noto Sans Khmer", "Inter", sans-serif;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.example-chip:hover {
+  border-color: var(--primary);
+  background: #e8effe;
+}
+
+.example-chip .chip-sub {
+  font-family: "Inter", sans-serif;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.banner {
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.error-banner {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.warning-banner {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.meta-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.audio-player-wrap {
+  margin-bottom: 14px;
+}
+
+.audio-player-wrap audio {
+  width: 100%;
+}
+
+.template-box {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.template-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.template-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ghost-btn {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ghost-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.tts-text-output {
+  margin: 0;
+  font-family: "Noto Sans Khmer", sans-serif;
+  font-size: 1.18rem;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.ssml-output {
+  margin: 12px 0 0;
+  padding: 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  overflow-x: auto;
+}
+
+.syllables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.syllable-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  background: #fcfdff;
+}
+
+.syllable-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.syllable-raw {
+  font-family: "Noto Sans Khmer", sans-serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.pattern-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: #e8effe;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.slot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.slot-pill {
+  font-size: 0.78rem;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.slot-pill .kh {
+  font-family: "Noto Sans Khmer", sans-serif;
+  font-size: 0.98rem;
+}
+
+.slot-initial { background: var(--accent-initial-bg); color: var(--accent-initial); }
+.slot-subscript { background: var(--accent-coeng-bg); color: var(--accent-coeng); }
+.slot-shifter { background: var(--accent-shifter-bg); color: var(--accent-shifter); }
+.slot-vowel { background: var(--accent-vowel-bg); color: var(--accent-vowel); }
+.slot-final { background: var(--accent-final-bg); color: var(--accent-final); }
+.slot-diacritic { background: var(--accent-diacritic-bg); color: var(--accent-diacritic); }
+
+.steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step-item {
+  font-family: "Noto Sans Khmer", "Inter", sans-serif;
+  font-size: 0.92rem;
+  background: var(--surface-muted);
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-partial {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.unicode-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cp-cell {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-width: 96px;
+  text-align: center;
+  background: var(--surface);
+}
+
+.cp-cell.cp-invisible {
+  border-color: #f59e0b;
+  background: var(--accent-coeng-bg);
+}
+
+.cp-char {
+  font-family: "Noto Sans Khmer", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  min-height: 30px;
+}
+
+.cp-hex {
+  font-family: monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.cp-name {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  word-break: break-word;
+}
