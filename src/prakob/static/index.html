@@ -1,128 +1,128 @@
 <!doctype html>
 <html lang="km">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Prakob (ប្រកប) • Khmer Spelling &amp; TTS Engine</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="/static/styles.css" />
-</head>
-<body>
-  <div class="app-shell">
-    <header class="hero">
-      <div class="hero-badge">Rule-Based Khmer Decomposition + Pre-Trained TTS</div>
-      <h1>Prakob <span class="khmer-title">(ប្រកប)</span></h1>
-      <p class="subtitle">
-        Type or tap a Khmer word to chop syllables, reveal invisible <code>U+17D2</code> Coeng
-        subscripts, build the phonetic spelling template, and listen aloud.
-      </p>
-    </header>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Prakob (ប្រកប) • Khmer Spelling &amp; TTS Engine</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Khmer:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/static/styles.css" />
+    </head>
+    <body>
+        <div class="app-shell">
+            <header class="hero">
+                <div class="hero-badge">Rule-Based Khmer Decomposition + Pre-Trained TTS</div>
+                <h1>Prakob <span class="khmer-title">(ប្រកប)</span></h1>
+                <p class="subtitle">
+                    Type or tap a Khmer word to chop syllables, reveal invisible <code>U+17D2</code> Coeng subscripts,
+                    build the phonetic spelling template, and listen aloud.
+                </p>
+            </header>
 
-    <main>
-      <section class="card input-card" aria-label="Word input">
-        <form id="spell-form" class="spell-form">
-          <div class="input-row">
-            <label for="khmer-input" class="sr-only">Khmer word or phrase</label>
-            <input
-              id="khmer-input"
-              name="text"
-              type="text"
-              class="khmer-input"
-              placeholder="វាយពាក្យខ្មែរនៅទីនេះ... (ឧ. សាលារៀន, ស្រី, កោះ)"
-              value="សាលារៀន"
-              autocomplete="off"
-              required
-            />
-            <button id="spell-btn" type="submit" class="primary-btn">
-              <span class="btn-label">Spell (ប្រកប)</span>
-            </button>
-          </div>
+            <main>
+                <section class="card input-card" aria-label="Word input">
+                    <form id="spell-form" class="spell-form">
+                        <div class="input-row">
+                            <label for="khmer-input" class="sr-only">Khmer word or phrase</label>
+                            <input
+                                id="khmer-input"
+                                name="text"
+                                type="text"
+                                class="khmer-input"
+                                placeholder="វាយពាក្យខ្មែរនៅទីនេះ... (ឧ. សាលារៀន, ស្រី, កោះ)"
+                                value="សាលារៀន"
+                                autocomplete="off"
+                                required
+                            />
+                            <button id="spell-btn" type="submit" class="primary-btn">
+                                <span class="btn-label">Spell (ប្រកប)</span>
+                            </button>
+                        </div>
 
-          <div class="controls-row">
-            <div class="control-group">
-              <label for="voice-select">Voice</label>
-              <select id="voice-select" name="voice">
-                <option value="km-KH-SreymomNeural">Sreymom (Female · Neural)</option>
-                <option value="km-KH-PisethNeural">Piseth (Male · Neural)</option>
-                <option value="facebook/mms-tts-khm">Meta MMS Khmer (Local VITS)</option>
-              </select>
-            </div>
+                        <div class="controls-row">
+                            <div class="control-group">
+                                <label for="voice-select">Voice</label>
+                                <select id="voice-select" name="voice">
+                                    <option value="km-KH-SreymomNeural">Sreymom (Female · Neural)</option>
+                                    <option value="km-KH-PisethNeural">Piseth (Male · Neural)</option>
+                                    <option value="facebook/mms-tts-khm">Meta MMS Khmer (Local VITS)</option>
+                                </select>
+                            </div>
 
-            <div class="control-group">
-              <label for="backend-select">TTS Backend</label>
-              <select id="backend-select" name="tts_backend">
-                <option value="auto">Auto (Azure → Edge → MMS)</option>
-                <option value="edge">Microsoft Edge Neural</option>
-                <option value="azure">Azure AI Speech (SSML)</option>
-                <option value="mms">Local MMS (VITS)</option>
-                <option value="none">Text &amp; SSML Only</option>
-              </select>
-            </div>
+                            <div class="control-group">
+                                <label for="backend-select">TTS Backend</label>
+                                <select id="backend-select" name="tts_backend">
+                                    <option value="auto">Auto (Azure → Edge → MMS)</option>
+                                    <option value="edge">Microsoft Edge Neural</option>
+                                    <option value="azure">Azure AI Speech (SSML)</option>
+                                    <option value="mms">Local MMS (VITS)</option>
+                                    <option value="none">Text &amp; SSML Only</option>
+                                </select>
+                            </div>
 
-            <div class="control-group rate-group">
-              <label for="rate-range">Speed: <strong id="rate-display">-15%</strong></label>
-              <input id="rate-range" type="range" min="-30" max="10" step="5" value="-15" />
-            </div>
-          </div>
-        </form>
+                            <div class="control-group rate-group">
+                                <label for="rate-range">Speed: <strong id="rate-display">-15%</strong></label>
+                                <input id="rate-range" type="range" min="-30" max="10" step="5" value="-15" />
+                            </div>
+                        </div>
+                    </form>
 
-        <div class="examples-bar">
-          <span class="examples-label">Quick examples:</span>
-          <div id="example-chips" class="example-chips" role="list"></div>
+                    <div class="examples-bar">
+                        <span class="examples-label">Quick examples:</span>
+                        <div id="example-chips" class="example-chips" role="list"></div>
+                    </div>
+                </section>
+
+                <div id="error-banner" class="banner error-banner hidden" role="alert"></div>
+                <div id="warning-banner" class="banner warning-banner hidden" role="status"></div>
+
+                <section id="results-area" class="results-area hidden" aria-live="polite">
+                    <section class="card audio-card">
+                        <div class="section-header">
+                            <h2>Spoken Output</h2>
+                            <span id="tts-meta-badge" class="meta-badge"></span>
+                        </div>
+
+                        <div id="audio-player-wrap" class="audio-player-wrap hidden">
+                            <audio id="audio-player" controls preload="auto"></audio>
+                        </div>
+
+                        <div class="template-box">
+                            <div class="template-header">
+                                <span>Generated Khmer Spelling Template (Sent to TTS)</span>
+                                <div class="template-actions">
+                                    <button id="toggle-ssml-btn" type="button" class="ghost-btn">Show SSML</button>
+                                    <button id="copy-template-btn" type="button" class="ghost-btn">Copy Text</button>
+                                </div>
+                            </div>
+                            <p id="tts-text-output" class="tts-text-output"></p>
+                            <pre id="ssml-output" class="ssml-output hidden"></pre>
+                        </div>
+                    </section>
+
+                    <section class="card syllables-card">
+                        <div class="section-header">
+                            <h2>Syllable Breakdown &amp; Progressive Blending</h2>
+                            <span id="word-summary-badge" class="meta-badge"></span>
+                        </div>
+                        <div id="syllables-grid" class="syllables-grid"></div>
+                    </section>
+
+                    <section class="card unicode-card">
+                        <div class="section-header">
+                            <h2>Unicode Memory Inspector</h2>
+                            <span class="meta-badge">Logical storage order (invisible U+17D2 highlighted)</span>
+                        </div>
+                        <div id="unicode-strip" class="unicode-strip"></div>
+                    </section>
+                </section>
+            </main>
         </div>
-      </section>
 
-      <div id="error-banner" class="banner error-banner hidden" role="alert"></div>
-      <div id="warning-banner" class="banner warning-banner hidden" role="status"></div>
-
-      <section id="results-area" class="results-area hidden" aria-live="polite">
-        <section class="card audio-card">
-          <div class="section-header">
-            <h2>Spoken Output</h2>
-            <span id="tts-meta-badge" class="meta-badge"></span>
-          </div>
-
-          <div id="audio-player-wrap" class="audio-player-wrap hidden">
-            <audio id="audio-player" controls preload="auto"></audio>
-          </div>
-
-          <div class="template-box">
-            <div class="template-header">
-              <span>Generated Khmer Spelling Template (Sent to TTS)</span>
-              <div class="template-actions">
-                <button id="toggle-ssml-btn" type="button" class="ghost-btn">Show SSML</button>
-                <button id="copy-template-btn" type="button" class="ghost-btn">Copy Text</button>
-              </div>
-            </div>
-            <p id="tts-text-output" class="tts-text-output"></p>
-            <pre id="ssml-output" class="ssml-output hidden"></pre>
-          </div>
-        </section>
-
-        <section class="card syllables-card">
-          <div class="section-header">
-            <h2>Syllable Breakdown &amp; Progressive Blending</h2>
-            <span id="word-summary-badge" class="meta-badge"></span>
-          </div>
-          <div id="syllables-grid" class="syllables-grid"></div>
-        </section>
-
-        <section class="card unicode-card">
-          <div class="section-header">
-            <h2>Unicode Memory Inspector</h2>
-            <span class="meta-badge">Logical storage order (invisible U+17D2 highlighted)</span>
-          </div>
-          <div id="unicode-strip" class="unicode-strip"></div>
-        </section>
-      </section>
-    </main>
-  </div>
-
-  <script src="/static/app.js"></script>
-</body>
+        <script src="/static/app.js"></script>
+    </body>
 </html>
