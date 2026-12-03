@@ -34,7 +34,7 @@ Sample renders of the engine and TTS backends (see [`assets/`](assets/)):
 
 ### All 33 Khmer consonants
 
-<video src="assets/prakob_khmer_alphabets_all_33.mp4" controls preload="metadata"></video>
+<video src="assets/prakob_khmer_alphabets_all_33_small.mp4" controls preload="metadata"></video>
 
 [▶ Play video](assets/prakob_khmer_alphabets_all_33.mp4)
 
