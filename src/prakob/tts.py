@@ -48,8 +48,101 @@ def get_backend_capabilities() -> dict[str, bool]:
 
 
 def _cache_key(text: str, ssml: str, backend: str, voice: str, rate: str) -> str:
-    payload = f"{backend}|{voice}|{rate}|{ssml or text}".encode("utf-8")
+    payload = f"v2|{backend}|{voice}|{rate}|{ssml or text}".encode("utf-8")
     return hashlib.sha256(payload).hexdigest()[:16]
+
+
+def format_edge_paused_text(tts_text: str) -> str:
+    """Convert template punctuation (`,` and `;`) into breaks Edge Khmer voices obey.
+
+    Microsoft's km-KH neural voices treat ASCII `,` and `;` between clauses as near-zero
+    pauses, causing the entire spelling script to run together in one breath.
+    Using `, ` after the opening token produces a ~200 ms breath pause, while `\\n`
+    before each partial blend and between stages triggers an explicit phrase break.
+    """
+    stages = [part.strip() for part in tts_text.split(";") if part.strip()]
+    lines: list[str] = []
+
+    for stage in stages:
+        if "," in stage:
+            prefix, blend = stage.split(",", 1)
+            tokens = prefix.strip().split(" ", 1)
+            if len(tokens) == 2:
+                prefix_fmt = f"{tokens[0]}, {tokens[1]}"
+            else:
+                prefix_fmt = prefix.strip()
+            lines.append(f"{prefix_fmt}\n{blend.strip()}")
+        elif stage.startswith("អានថា "):
+            _, target = stage.split(" ", 1)
+            lines.append(f"អានថា, {target.strip()}")
+        else:
+            lines.append(stage)
+
+    return "\n".join(lines)
+
+
+def _mp3_frame_length(header: bytes) -> int | None:
+    """Compute MPEG-1/2/2.5 Layer III frame byte length from a 4-byte header."""
+    if len(header) < 4 or header[0] != 0xFF or (header[1] & 0xE0) != 0xE0:
+        return None
+    ver_id = (header[1] >> 3) & 0x03
+    layer = (header[1] >> 1) & 0x03
+    br_idx = (header[2] >> 4) & 0x0F
+    sr_idx = (header[2] >> 2) & 0x03
+    pad = (header[2] >> 1) & 0x01
+
+    if ver_id == 1 or layer != 1 or br_idx in (0, 15) or sr_idx == 3:
+        return None
+
+    # Bitrate table (kbps) for Layer III: MPEG-1 vs MPEG-2/2.5
+    if ver_id == 3:  # MPEG-1
+        bitrates = (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0)
+        sample_rates = (44100, 48000, 32000)
+        coeff = 144
+    else:  # MPEG-2 or MPEG-2.5
+        bitrates = (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0)
+        sample_rates = (22050, 24000, 16000) if ver_id == 2 else (11025, 12000, 8000)
+        coeff = 72
+
+    bitrate = bitrates[br_idx] * 1000
+    samplerate = sample_rates[sr_idx]
+    return (coeff * bitrate) // samplerate + pad
+
+
+def compact_edge_silence_frames(mp3_bytes: bytes, *, max_identical_run: int = 6) -> bytes:
+    """Trim excess identical silent padding frames emitted by Edge sentence breaks.
+
+    Edge TTS inserts ~1.1 s of silence at each newline break, much of which consists
+    of 18-33 identical comfort-noise MP3 frames. Capping runs of identical frames to
+    `max_identical_run` (default 6 frames ~ 144 ms) keeps crisp ~500 ms pauses while
+    preserving trailing bit-reservoir frames for the next spoken syllable.
+    """
+    frames: list[bytes] = []
+    pos = 0
+    n = len(mp3_bytes)
+    while pos + 4 <= n:
+        flen = _mp3_frame_length(mp3_bytes[pos : pos + 4])
+        if flen is None or pos + flen > n:
+            return mp3_bytes  # Unknown framing; return original untouched
+        frames.append(mp3_bytes[pos : pos + flen])
+        pos += flen
+
+    if pos != n or not frames:
+        return mp3_bytes
+
+    compacted: list[bytes] = []
+    prev_frame: bytes | None = None
+    run_len = 0
+    for frame in frames:
+        if frame == prev_frame:
+            run_len += 1
+        else:
+            prev_frame = frame
+            run_len = 1
+        if run_len <= max_identical_run:
+            compacted.append(frame)
+
+    return b"".join(compacted)
 
 
 async def _synthesize_edge(
@@ -58,8 +151,14 @@ async def _synthesize_edge(
     import edge_tts
 
     edge_voice = voice if voice.startswith("km-KH-") else DEFAULT_VOICE
-    communicate = edge_tts.Communicate(text=text, voice=edge_voice, rate=rate)
-    await communicate.save(str(out_path))
+    paused_text = format_edge_paused_text(text)
+    communicate = edge_tts.Communicate(text=paused_text, voice=edge_voice, rate=rate)
+    audio_buf = bytearray()
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            audio_buf.extend(chunk["data"])
+    compacted = compact_edge_silence_frames(bytes(audio_buf))
+    out_path.write_bytes(compacted)
 
 
 def _synthesize_azure(ssml: str, *, out_path: Path) -> None:
