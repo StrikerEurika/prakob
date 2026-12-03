@@ -11,10 +11,14 @@ from prakob.parser import SyllableSlots, parse_syllables
 from prakob.tables import (
     COENG,
     COMBINED_VOWELS,
+    CONSONANT_TTS_NAMES,
     DIACRITIC_MAP,
+    INDEPENDENT_VOWEL_TTS_NAMES,
     SAMYOK_SANNYA,
     SHIFTER_MAP,
     SINGLE_VOWELS,
+    VOWEL_TTS_NAMES,
+    is_base_consonant,
 )
 
 # Split mixed input into Khmer word tokens and non-Khmer separators
@@ -334,6 +338,58 @@ def spell_word(raw_word: str) -> WordSpelling:
     )
 
 
+def _tts_token(token: str) -> str:
+    """Map an individual letter or vowel name token to its spoken TTS form."""
+    if token in CONSONANT_TTS_NAMES:
+        return CONSONANT_TTS_NAMES[token]
+    if token in INDEPENDENT_VOWEL_TTS_NAMES:
+        return INDEPENDENT_VOWEL_TTS_NAMES[token]
+    if token in VOWEL_TTS_NAMES:
+        return VOWEL_TTS_NAMES[token]
+    return token
+
+
+def _tts_partial_blend(blend: str) -> str:
+    """Ensure bare consonant+subscript partials (e.g. ផ្ទ, ក្ត) are spoken as open syllables."""
+    if (
+        COENG in blend
+        and not blend.endswith(f"{COENG}រ")
+        and all(ch == COENG or is_base_consonant(ch) for ch in blend)
+    ):
+        return f"{blend}រ"
+    return blend
+
+
+def format_tts_letter_names(tts_text: str) -> str:
+    """Rewrite individual letter tokens in a spelling script to their spoken letter names.
+
+    Keeps the displayed spelling template clean while ensuring TTS voices read
+    canonical letter names (e.g., ក -> ករ /kɑː/) instead of reduced consonant sounds
+    or swallowed final consonants, without altering whole-word `អានថា` targets.
+    """
+    if not tts_text.strip():
+        return ""
+
+    stages = [part.strip() for part in tts_text.split(";") if part.strip()]
+    rewritten: list[str] = []
+
+    for stage in stages:
+        if stage.startswith("អានថា "):
+            rewritten.append(stage)
+            continue
+
+        if "," in stage:
+            prefix, blend = stage.split(",", 1)
+            prefix_tokens = [_tts_token(tok) for tok in prefix.strip().split()]
+            blend_fmt = _tts_partial_blend(blend.strip())
+            rewritten.append(f"{' '.join(prefix_tokens)}, {blend_fmt}")
+        else:
+            tokens = [_tts_token(tok) for tok in stage.split()]
+            rewritten.append(" ".join(tokens))
+
+    return "; ".join(rewritten)
+
+
 def build_ssml(
     tts_text: str,
     *,
@@ -344,7 +400,8 @@ def build_ssml(
     if not tts_text.strip():
         return ""
 
-    stages = [part.strip() for part in tts_text.split(";") if part.strip()]
+    spoken_text = format_tts_letter_names(tts_text)
+    stages = [part.strip() for part in spoken_text.split(";") if part.strip()]
     lines: list[str] = [
         '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="km-KH">',
         f'  <voice name="{html.escape(voice, quote=True)}">',

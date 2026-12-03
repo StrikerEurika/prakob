@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from prakob.engine import format_tts_letter_names
+
 TTSBackendName = Literal["auto", "edge", "azure", "mms", "none"]
 
 DEFAULT_VOICE = "km-KH-SreymomNeural"
@@ -48,7 +50,7 @@ def get_backend_capabilities() -> dict[str, bool]:
 
 
 def _cache_key(text: str, ssml: str, backend: str, voice: str, rate: str) -> str:
-    payload = f"v2|{backend}|{voice}|{rate}|{ssml or text}".encode("utf-8")
+    payload = f"v3|{backend}|{voice}|{rate}|{ssml or text}".encode("utf-8")
     return hashlib.sha256(payload).hexdigest()[:16]
 
 
@@ -151,7 +153,8 @@ async def _synthesize_edge(
     import edge_tts
 
     edge_voice = voice if voice.startswith("km-KH-") else DEFAULT_VOICE
-    paused_text = format_edge_paused_text(text)
+    spoken_text = format_tts_letter_names(text)
+    paused_text = format_edge_paused_text(spoken_text)
     communicate = edge_tts.Communicate(text=paused_text, voice=edge_voice, rate=rate)
     audio_buf = bytearray()
     async for chunk in communicate.stream():
@@ -192,7 +195,8 @@ def _synthesize_mms(text: str, *, out_path: Path) -> None:
     if _MMS_PIPELINE is None:
         _MMS_PIPELINE = pipeline("text-to-speech", model="facebook/mms-tts-khm")
 
-    output = _MMS_PIPELINE(text)
+    spoken_text = format_tts_letter_names(text)
+    output = _MMS_PIPELINE(spoken_text)
     audio = output["audio"]
     if hasattr(audio, "squeeze"):
         audio = audio.squeeze()

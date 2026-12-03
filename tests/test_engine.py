@@ -2,7 +2,7 @@
 
 import pytest
 
-from prakob.engine import build_ssml, spell_text, spell_word
+from prakob.engine import build_ssml, format_tts_letter_names, spell_text, spell_word
 from prakob.parser import parse_syllables
 
 
@@ -101,3 +101,35 @@ def test_ssml_generation_contains_voice_prosody_and_breaks():
 def test_build_ssml_escapes_attributes():
     ssml = build_ssml("ស ដាក់ស្រៈ អា, សា", voice='test"voice', rate="-10%")
     assert 'name="test&quot;voice"' in ssml
+
+
+def test_format_tts_letter_names_rewrites_individual_letters_not_target_words():
+    raw = "ស ដាក់ស្រៈ អា, សា; រ ដាក់ស្រៈ អៀ, រៀ; ប្រកបនឹង ន, រៀន; អានថា សាលារៀន"
+    spoken = format_tts_letter_names(raw)
+    assert spoken == (
+        "សរ ដាក់ស្រៈ អា, សា; ររ ដាក់ស្រៈ អៀរ, រៀ; ប្រកបនឹង នរ, រៀន; អានថា សាលារៀន"
+    )
+    ssml = build_ssml(raw)
+    assert "សរ" in ssml
+    assert "នរ" in ssml
+    assert "អៀរ" in ssml
+    assert "អានថា" in ssml
+    assert "សាលារៀន" in ssml
+
+
+def test_format_tts_letter_names_handles_clusters_bare_consonants_and_rare_letters():
+    assert format_tts_letter_names("រ; ទ ដាក់ស្រៈ អេះ, ទេះ; អានថា រទេះ") == (
+        "ររ; ទរ ដាក់ស្រៈ អេះ, ទេះ; អានថា រទេះ"
+    )
+    assert format_tts_letter_names("ផ ជើង ទ, ផ្ទ; ដាក់ស្រៈ អះ, ផ្ទះ") == (
+        "ផរ ជើង ទរ, ផ្ទរ; ដាក់ស្រៈ អះ, ផ្ទះ"
+    )
+    # Coeng-Ro partials (ស្រ) already speak as open /srɑː/ and must not double-append រ
+    assert format_tts_letter_names("ស ជើង រ, ស្រ; ដាក់ស្រៈ អី, ស្រី") == (
+        "សរ ជើង ររ, ស្រ; ដាក់ស្រៈ អី, ស្រី"
+    )
+    # Rare retroflex consonants and independent vowels map to audible letter names
+    assert format_tts_letter_names("ឋ ដាក់ស្រៈ អា, ឋា; ឍ ដាក់ស្រៈ អា, ឍា") == (
+        "ថរ ដាក់ស្រៈ អា, ឋា; ធរ ដាក់ស្រៈ អា, ឍា"
+    )
+    assert format_tts_letter_names("ឪ") == "ឪវ"

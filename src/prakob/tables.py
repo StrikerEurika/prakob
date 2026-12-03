@@ -127,6 +127,36 @@ CODEPOINT_LABELS: Final[dict[str, str]] = {
     "\u17D2": "COENG (្ — invisible)",
 }
 
+# TTS pronunciation overrides so neural Khmer voices read canonical letter names
+# instead of reduced schwa/coda sounds or dropping bare consonants.
+# Appending silent final រ (U+179A) forces the full inherent-vowel letter name (/Cɑː/ or /Cɔː/).
+CONSONANT_TTS_OVERRIDES: Final[dict[str, str]] = {
+    "ឋ": "ថរ",  # ឋ (/thɑː/) is misread as /khɑː/ by neural voices
+    "ឍ": "ធរ",  # ឍ (/thɔː/) is misread as /cɔː/ by neural voices
+    "ឝ": "សរ",  # Obsolete Sanskrit palatal sibilant
+    "ឞ": "សរ",  # Obsolete Sanskrit retroflex sibilant
+}
+
+CONSONANT_TTS_NAMES: Final[dict[str, str]] = {
+    chr(cp): CONSONANT_TTS_OVERRIDES.get(chr(cp), f"{chr(cp)}រ")
+    for cp in range(0x1780, 0x17A3)
+}
+
+INDEPENDENT_VOWEL_TTS_NAMES: Final[dict[str, str]] = {
+    "\u17A6": "អី",   # ឦ
+    "\u17A7": "អុ",   # ឧ
+    "\u17A8": "អូ",   # ឩ
+    "\u17AA": "ឪវ",   # ឪ
+    "\u17B0": "អៃ",   # ឰ
+    "\u17B2": "អោ",   # ឲ
+    "\u17B3": "អៅ",   # ឳ
+}
+
+VOWEL_TTS_NAMES: Final[dict[str, str]] = {
+    "អឿ": "អឿរ",
+    "អៀ": "អៀរ",
+}
+
 # Categorized example words for UI & evaluation
 EXAMPLE_WORDS: Final[list[dict[str, str]]] = [
     {"word": "សាលា", "meaning": "School", "category": "Simple CV"},
