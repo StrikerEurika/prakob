@@ -1,7 +1,7 @@
 # Prakob (ប្រកប) — Khmer Spelling Engine
 
 [![PyPI](https://img.shields.io/pypi/v/prakob)](https://pypi.org/project/prakob/)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_USERNAME/prakob/blob/main/notebooks/prakob_demo.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/StrikerEurika/prakob/blob/main/notebooks/prakob_demo.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Rule-based Khmer syllable decomposition, phonetic spelling template engine, and TTS pipeline.
