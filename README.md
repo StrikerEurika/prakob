@@ -1,31 +1,38 @@
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/StrikerEurika/prakob/blob/main/notebooks/prakob_demo.ipynb)
+# Prakob (ប្រកប) — Khmer Spelling Engine
+
+[![PyPI](https://img.shields.io/pypi/v/prakob)](https://pypi.org/project/prakob/)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_USERNAME/prakob/blob/main/notebooks/prakob_demo.ipynb)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Rule-based Khmer syllable decomposition, phonetic spelling template engine, and TTS pipeline.
+
+## Features
+
+- Unicode normalization and canonical cluster reordering
+- Orthographic syllable segmentation with 6 linguistic slots
+- Progressive spelling template generation
+- Azure-compatible SSML output
+- Pluggable TTS backends (Edge, Azure, MMS, or BYOM)
+- Content-hashed audio caching
+- FastAPI web API + CLI + web UI
 
 ## Installation
 
 ```bash
-# Core (spelling engine only, no heavy deps)
-pip install prakob
-
-# With Edge TTS (default audio backend)
-pip install "prakob[edge]"
-
-# With everything
-pip install "prakob[all]"
+pip install prakob            # core only
+pip install "prakob[edge]"    # + Edge TTS
+pip install "prakob[all]"     # everything
 ```
 
 ## Quick start
 
 ```python
-from prakob import spell_text, build_ssml
-
+from prakob import spell_text
 result = spell_text("សាលារៀន")
 print(result["full_tts_text"])
-print(result["ssml"])
 ```
 
-CLI:
+## CLI
 
 ```bash
 prakob spell "សាលារៀន"
@@ -35,47 +42,18 @@ prakob serve --port 8000
 
 ## Web API
 
-Run `prakob serve`, then:
-
-- `POST /api/spell` — body `{text, tts_backend, voice, rate, include_audio}`
+- `POST /api/spell`
 - `GET /api/examples`
 - `GET /api/health`
 - `GET /audio/cache/{filename}`
 
 ## Bring your own model (BYOM)
 
-Implement the `TTSBackend` protocol and register it:
+Implement `TTSBackend` and call `register_backend(name, cls)`.
 
-```python
-from prakob import register_backend
+## Colab
 
-class MyKhmerTTS:
-    name = "mytts"
-    extension = "wav"
-    content_type = "audio/wav"
-    def is_available(self): return True
-    def synthesize(self, *, tts_text, ssml, voice, rate, out_path):
-        ...
-
-register_backend("mytts", MyKhmerTTS)
-```
-
-Then pass `tts_backend="mytts"` to the API or use it via the registry.
-
-## Testing in Colab
-
-```python
-!pip install prakob[all]
-from prakob import spell_text
-spell_text("កម្ពុជា")
-```
-
-## Publishing
-
-```bash
-uv build
-uv publish --token pypi-...
-```
+Click the badge above to run the demo notebook without writing code.
 
 ## License
 
