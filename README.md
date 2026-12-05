@@ -28,6 +28,18 @@ uv run prakob spell "សាលារៀន"
 uv run pytest
 ```
 
+## Note for my Future Self
+
+Bump version in pyproject.toml and __version__ in src/prakob/__init__.py, then:
+
+```
+git add -A && git commit -m "v0.1.1"
+git tag v0.1.1 && git push origin main --tags
+uv build
+gh release create v0.1.1 dist/* --title "v0.1.1" --notes "..."
+uv publish --token pypi-...
+```
+
 ## Test
 
 ```txt
