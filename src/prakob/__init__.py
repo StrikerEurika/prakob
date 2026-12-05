@@ -13,7 +13,7 @@ from prakob.engine import (
 from prakob.normalizer import normalize_khmer
 from prakob.tts import TTSBackend, register_backend, get_registered_backends
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "__version__",
