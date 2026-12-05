@@ -7,7 +7,7 @@ import importlib.util
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol, runtime_checkable
 
 from prakob.engine import format_tts_letter_names
 
@@ -47,6 +47,41 @@ def get_backend_capabilities() -> dict[str, bool]:
         "azure": azure_configured and _module_installed("azure.cognitiveservices.speech"),
         "mms": _module_installed("transformers") and _module_installed("torch"),
     }
+
+
+@runtime_checkable
+class TTSBackend(Protocol):
+    """Protocol for pluggable Khmer TTS backends (built-in or BYOM)."""
+
+    name: str
+    extension: str
+    content_type: str
+
+    def is_available(self) -> bool: ...
+
+    def synthesize(
+        self,
+        *,
+        tts_text: str,
+        ssml: str,
+        voice: str,
+        rate: str,
+        out_path: Path,
+    ) -> None: ...
+
+
+_BACKENDS: dict[str, type[TTSBackend]] = {}
+
+
+def register_backend(name: str, backend_cls: type[TTSBackend]) -> None:
+    """Register a custom TTS backend under *name* (e.g. a BYOM Khmer model)."""
+    if not name or name == "auto" or name == "none":
+        raise ValueError("backend name must be a non-empty, non-reserved name")
+    _BACKENDS[name] = backend_cls
+
+
+def get_registered_backends() -> dict[str, type[TTSBackend]]:
+    return dict(_BACKENDS)
 
 
 def _cache_key(text: str, ssml: str, backend: str, voice: str, rate: str) -> str:
@@ -203,6 +238,48 @@ def _synthesize_mms(text: str, *, out_path: Path) -> None:
     wavfile.write(str(out_path), rate=int(output["sampling_rate"]), data=audio)
 
 
+class _EdgeBackend:
+    name = "edge"
+    extension = "mp3"
+    content_type = "audio/mpeg"
+
+    def is_available(self) -> bool:
+        return _module_installed("edge_tts")
+
+    async def synthesize(self, *, tts_text, ssml, voice, rate, out_path):
+        await _synthesize_edge(tts_text, voice=voice, rate=rate, out_path=out_path)
+
+
+class _AzureBackend:
+    name = "azure"
+    extension = "mp3"
+    content_type = "audio/mpeg"
+
+    def is_available(self) -> bool:
+        return bool(os.getenv("AZURE_SPEECH_KEY") and os.getenv("AZURE_SPEECH_REGION")) and _module_installed(
+            "azure.cognitiveservices.speech"
+        )
+
+    def synthesize(self, *, tts_text, ssml, voice, rate, out_path):
+        _synthesize_azure(ssml, out_path=out_path)
+
+
+class _MMSBackend:
+    name = "mms"
+    extension = "wav"
+    content_type = "audio/wav"
+
+    def is_available(self) -> bool:
+        return _module_installed("transformers") and _module_installed("torch")
+
+    def synthesize(self, *, tts_text, ssml, voice, rate, out_path):
+        _synthesize_mms(tts_text, out_path=out_path)
+
+
+for _cls in (_EdgeBackend, _AzureBackend, _MMSBackend):
+    register_backend(_cls.name, _cls)
+
+
 async def synthesize_speech(
     *,
     tts_text: str,
@@ -229,7 +306,8 @@ async def synthesize_speech(
         if voice == "facebook/mms-tts-khm" and caps["mms"]:
             candidates = ["mms", "edge"]
         else:
-            candidates = [b for b in ("azure", "edge", "mms") if caps.get(b)]
+            available = [n for n, cls in _BACKENDS.items() if cls().is_available()]
+            candidates = [b for b in ("azure", "edge", "mms") if b in available]
     else:
         candidates = [backend]
 
@@ -244,8 +322,14 @@ async def synthesize_speech(
 
     errors: list[str] = []
     for chosen in candidates:
-        ext = "wav" if chosen == "mms" else "mp3"
-        content_type = "audio/wav" if ext == "wav" else "audio/mpeg"
+        backend_cls = _BACKENDS.get(chosen)
+        if backend_cls is None:
+            # Allow unknown names only if a backend was registered under them; otherwise skip
+            errors.append(f"{chosen}: unknown backend")
+            continue
+        instance = backend_cls()
+        ext = instance.extension.lstrip(".")
+        content_type = instance.content_type
         key = _cache_key(tts_text, ssml, chosen, voice, rate)
         filename = f"{key}.{ext}"
         out_path = cache_dir / filename
@@ -260,20 +344,15 @@ async def synthesize_speech(
             )
 
         try:
-            if chosen == "edge":
-                if not caps["edge"]:
-                    raise RuntimeError("edge-tts is not installed")
-                await _synthesize_edge(tts_text, voice=voice, rate=rate, out_path=out_path)
-            elif chosen == "azure":
-                if not caps["azure"]:
-                    raise RuntimeError("AZURE_SPEECH_KEY / AZURE_SPEECH_REGION not configured")
-                _synthesize_azure(ssml, out_path=out_path)
-            elif chosen == "mms":
-                if not caps["mms"]:
-                    raise RuntimeError("transformers/torch/scipy not installed (install prakob[mms])")
-                _synthesize_mms(tts_text, out_path=out_path)
-            else:
-                raise RuntimeError(f"Unknown TTS backend: {chosen}")
+            if not instance.is_available():
+                raise RuntimeError(f"{chosen} is not available")
+            res = instance.synthesize(
+                tts_text=tts_text, ssml=ssml, voice=voice, rate=rate, out_path=out_path
+            )
+            import asyncio
+
+            if asyncio.iscoroutine(res):
+                await res
 
             if out_path.exists() and out_path.stat().st_size > 0:
                 return TTSResult(
