@@ -28,6 +28,14 @@ uv run prakob spell "សាលារៀន"
 uv run pytest
 ```
 
+## Test
+
+```txt
+Input:      សាលារៀន
+Normalized: សាលារៀន
+TTS Text:   ស ដាក់ស្រៈ អា, សា; ល ដាក់ស្រៈ អា, លា; រ ដាក់ស្រៈ អៀ, រៀ; ប្រកបនឹង ន, រៀន; អានថា សាលារៀន
+```
+
 ## Demo Videos
 
 Sample renders of the engine and TTS backends (see [`assets/`](assets/)):

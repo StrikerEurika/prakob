@@ -5,10 +5,10 @@ from __future__ import annotations
 from typing import Final
 
 # Core Khmer Unicode code point ranges / characters (U+1780..U+17FF)
-COENG: Final[str] = "\u17D2"  # Invisible virama-class subscript control sign
-ROBAT: Final[str] = "\u17CC"
-BANTOC: Final[str] = "\u17CB"
-SAMYOK_SANNYA: Final[str] = "\u17D0"
+COENG: Final[str] = "\u17D2"    # Invisible virama-class subscript sign (្)
+ROBAT: Final[str] = "\u17CC"    # Diacritic mark (៌)
+BANTOC: Final[str] = "\u17CB"   # Diacritic mark (់)
+SAMYOK_SANNYA: Final[str] = "\u17D0"    # Diacritic mark (័)
 
 INVISIBLE_ARTIFACTS: Final[frozenset[str]] = frozenset(
     {
