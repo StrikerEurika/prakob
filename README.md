@@ -55,6 +55,10 @@ Implement `TTSBackend` and call `register_backend(name, cls)`.
 
 Click the badge above to run the demo notebook without writing code.
 
+## Documentation
+
+- [Khmer Literacy Methodology](https://github.com/StrikerEurika/prakob/blob/main/docs/khmer_literacy_methodology.md)
+
 ## License
 
 MIT
